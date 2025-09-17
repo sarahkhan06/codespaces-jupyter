@@ -1,0 +1,32 @@
+import pandas as pd
+from sklearn.preprocessing import LabelEncoder
+
+# Load data
+df = pd.read_csv("data/movies_metadata.csv", encoding="ISO-8859-1")
+
+# Drop irrelevant / complex columns
+df = df.drop(columns=[
+    'homepage', 'tagline', 'overview', 'spoken_languages',
+    'production_companies', 'production_countries', 
+    'genres', 'belongs_to_collection'
+])
+
+# Handle nulls
+df = df.dropna(subset=['budget', 'revenue', 'runtime', 'release_date'])
+
+# Remove duplicates
+df = df.drop_duplicates()
+
+# Convert datatypes
+df['budget'] = pd.to_numeric(df['budget'], errors='coerce')
+df['revenue'] = pd.to_numeric(df['revenue'], errors='coerce')
+df['runtime'] = pd.to_numeric(df['runtime'], errors='coerce')
+df['release_date'] = pd.to_datetime(df['release_date'], errors='coerce')
+
+# Encode categorical (original_language, status)
+le = LabelEncoder()
+df['original_language'] = le.fit_transform(df['original_language'])
+df['status'] = le.fit_transform(df['status'].astype(str))
+
+print(df.info())
+df.head()
